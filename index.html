@@ -1015,12 +1015,13 @@ body {
   opacity: 0;
   pointer-events: none;
   mix-blend-mode: normal;
+  transition: none;
 }
-/* Blur radii are scaled to the preview size so the live strip matches the 960px PNG export 1:1
-   (canvas blur of 0.9px on a 960px photo = ~0.25px on the ~272px preview). */
-.smooth-light .slot-bloom { filter: blur(0.25px) brightness(1.015) contrast(0.98); opacity: 0.16; }
-.smooth-smooth .slot-bloom { filter: blur(0.45px) brightness(1.02) contrast(0.97) saturate(1.02); opacity: 0.22; }
-.smooth-airbrush .slot-bloom { filter: blur(0.62px) brightness(1.03) contrast(0.95) saturate(1.01); opacity: 0.3; }
+/* Preview blur radii are paired with the 960px PNG export canvas blur (scaled by canvasW / previewW),
+   and the blurred layer stays locked pixel-for-pixel at inset:0 / 100% x 100% (zero scaling, zero fade). */
+.smooth-light .slot-bloom { filter: blur(1.2px) brightness(1.03) contrast(0.98); opacity: 0.28; }
+.smooth-smooth .slot-bloom { filter: blur(2.2px) brightness(1.05) contrast(0.95) saturate(1.03); opacity: 0.46; }
+.smooth-airbrush .slot-bloom { filter: blur(3.4px) brightness(1.07) contrast(0.92) saturate(1.02); opacity: 0.62; }
 
 .slot-halo {
   display: none !important;
@@ -1263,6 +1264,45 @@ body {
 }
 .letter-row .text-input { flex: 1 1 auto; min-width: 0; }
 .letter-row .btn { flex: 0 0 auto; min-height: 44px; padding: 0 14px; font-size: 0.84rem; }
+
+.cutout-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.cutout-style {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(243, 236, 226, 0.05);
+  color: var(--cream-dim);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cutout-style.active {
+  border-color: var(--brass);
+  color: var(--cream);
+  background: rgba(224, 190, 124, 0.16);
+  font-weight: 600;
+}
+.cs-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  flex: 0 0 auto;
+}
+.cs-mix {
+  background: linear-gradient(135deg, #f6efe5 0 33%, #5c1625 33% 66%, #f2c4cf 66% 100%);
+}
 
 .toggle-row {
   display: flex;
@@ -1516,6 +1556,16 @@ body {
             <input class="text-input" id="letterInput" type="text" maxlength="12" placeholder="e.g. BESTIES or LOVE" aria-label="Word for cut-out letters">
             <button class="btn btn-brass" id="btnAddLetters" type="button">Add</button>
           </div>
+          <div class="cutout-colors" id="cutoutStyleRow" role="group" aria-label="Cut-out letter colors">
+            <button class="cutout-style active" type="button" data-cutstyle="mix"><span class="cs-dot cs-mix"></span>Mix</button>
+            <button class="cutout-style" type="button" data-cutstyle="cream"><span class="cs-dot" style="background:#f6efe5;"></span>Cream</button>
+            <button class="cutout-style" type="button" data-cutstyle="black"><span class="cs-dot" style="background:#111111;"></span>Black</button>
+            <button class="cutout-style" type="button" data-cutstyle="blush"><span class="cs-dot" style="background:#f2c4cf;"></span>Blush</button>
+            <button class="cutout-style" type="button" data-cutstyle="burgundy"><span class="cs-dot" style="background:#5c1625;"></span>Burgundy</button>
+            <button class="cutout-style" type="button" data-cutstyle="hotpink"><span class="cs-dot" style="background:#ff3e9d;"></span>Hot Pink</button>
+            <button class="cutout-style" type="button" data-cutstyle="green"><span class="cs-dot" style="background:#1b3b2c;"></span>Dark Green</button>
+            <button class="cutout-style" type="button" data-cutstyle="gold"><span class="cs-dot" style="background:#d9be91;"></span>Gold</button>
+          </div>
         </div>
 
         <div>
@@ -1563,16 +1613,12 @@ body {
           </div>
           <div class="doodle-row" id="inkRow">
             <button class="ink-dot active" type="button" data-ink="#ffffff" style="background:#ffffff;" title="White gel pen" aria-label="White gel pen"></button>
+            <button class="ink-dot" type="button" data-ink="#000000" style="background:#000000; border:1px solid rgba(255,255,255,0.28);" title="Black ink" aria-label="Black ink"></button>
             <button class="ink-dot" type="button" data-ink="#241611" style="background:#241611;" title="Espresso ink" aria-label="Espresso ink"></button>
             <button class="ink-dot" type="button" data-ink="#f2a9b8" style="background:#f2a9b8;" title="Blush pink" aria-label="Blush pink"></button>
             <button class="ink-dot" type="button" data-ink="#6d192b" style="background:#6d192b;" title="Burgundy" aria-label="Burgundy"></button>
             <button class="ink-dot" type="button" data-ink="#e0be7c" style="background:#e0be7c;" title="Gold pen" aria-label="Gold pen"></button>
           </div>
-        </div>
-
-        <div>
-          <p class="group-label">Optional caption</p>
-          <input class="text-input" id="captionInput" type="text" maxlength="36" placeholder="leave blank for a clean strip" aria-label="Optional caption">
         </div>
 
         <div class="toggle-row">
@@ -1643,10 +1689,10 @@ body {
   ];
 
   var SMOOTH_LEVELS = {
-    off:      { blur: 0,   pblur: 0,    alpha: 0,    extra: "" },
-    light:    { blur: 0.9, pblur: 0.25, alpha: 0.16, extra: "brightness(1.015) contrast(0.98)" },
-    smooth:   { blur: 1.6, pblur: 0.45, alpha: 0.22, extra: "brightness(1.02) contrast(0.97) saturate(1.02)" },
-    airbrush: { blur: 2.2, pblur: 0.62, alpha: 0.30, extra: "brightness(1.03) contrast(0.95) saturate(1.01)" }
+    off:      { blur: 0,   pblur: 0,   alpha: 0,    extra: "" },
+    light:    { blur: 3.4, pblur: 1.2, alpha: 0.28, extra: "brightness(1.03) contrast(0.98)" },
+    smooth:   { blur: 6.2, pblur: 2.2, alpha: 0.46, extra: "brightness(1.05) contrast(0.95) saturate(1.03)" },
+    airbrush: { blur: 9.5, pblur: 3.4, alpha: 0.62, extra: "brightness(1.07) contrast(0.92) saturate(1.02)" }
   };
 
   var GLOW_LEVELS = {
@@ -1672,10 +1718,6 @@ body {
     heart: {
       label: "Heart",
       svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 54S9 40 9 23.5C9 15.5 15.2 10 22.5 10c4.4 0 7.7 2.3 9.5 5.4C33.8 12.3 37.1 10 41.5 10 48.8 10 55 15.5 55 23.5 55 40 32 54 32 54z" fill="#e89cb0" stroke="#4a1421" stroke-width="2.6" stroke-linejoin="round"/></svg>'
-    },
-    bow: {
-      label: "Ribbon",
-      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M30 28C22 14 8 15 9 26c1 9 14 11 21 6z" fill="#efc3cf" stroke="#5b1726" stroke-width="2.4" stroke-linejoin="round"/><path d="M34 28c8-14 22-13 21-2-1 9-14 11-21 6z" fill="#efc3cf" stroke="#5b1726" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 32l-9 20 8-4 4-16zM36 32l9 20-8-4-4-16z" fill="#efc3cf" stroke="#5b1726" stroke-width="2.2" stroke-linejoin="round"/><circle cx="32" cy="30" r="5" fill="#e4a4b6" stroke="#5b1726" stroke-width="2.4"/></svg>'
     },
     dheart: {
       label: "Hearts",
@@ -1713,10 +1755,6 @@ body {
       label: "Bolt",
       svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M36 6L14 36h13l-4 22 23-32H34z" fill="#f7de89" stroke="#4a3410" stroke-width="2.6" stroke-linejoin="round"/><path d="M33 14l-9 14" fill="none" stroke="#fff8e0" stroke-width="2" stroke-linecap="round" opacity="0.8"/></svg>'
     },
-    lips: {
-      label: "Kiss",
-      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M10 31c5-11 16-13 22-5 6-8 17-6 22 5-8 2-15 1-22-4-7 5-14 6-22 4z" fill="#e9657f" stroke="#6b1c2c" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 31c4 12 12 18 22 18s18-6 22-18c-8 4-15 5-22 3-7 2-14 1-22-3z" fill="#e9657f" stroke="#6b1c2c" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="23" cy="39" rx="5" ry="2.2" fill="#ffffff" opacity="0.4" transform="rotate(-12 23 39)"/></svg>'
-    },
     camera: {
       label: "Camera",
       svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="8" y="22" width="48" height="30" rx="7" fill="#2b1b14" stroke="#f3e6d3" stroke-width="2.5"/><path d="M22 22l3-6h14l3 6" fill="#2b1b14" stroke="#f3e6d3" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="38" r="9.5" fill="#f3e6d3"/><circle cx="32" cy="38" r="5.2" fill="#2b1b14"/><circle cx="30" cy="36" r="1.5" fill="#ffffff" opacity="0.8"/><circle cx="48" cy="29" r="2.2" fill="#e2637a"/><rect x="13" y="27" width="7" height="4" rx="1.5" fill="#f3e6d3"/></svg>'
@@ -1731,6 +1769,30 @@ body {
     { bg: "#d9be91", fg: "#281a12", font: '"JetBrains Mono", monospace' },
     { bg: "#cad2c4", fg: "#243020", font: '"Pretendard", sans-serif' }
   ];
+
+  // Cut-out letter color presets (Mix = varied magazine tile colors per letter, deterministic so
+  // the live DOM preview and the Canvas PNG export always match letter for letter).
+  var CUTOUT_PALETTES = {
+    mix:      { label: "Mix",        bg: null,      fg: null,      mix: true },
+    cream:    { label: "Cream",      bg: "#f6efe5", fg: "#2b1b14" },
+    black:    { label: "Black",      bg: "#111111", fg: "#ffffff" },
+    blush:    { label: "Blush",      bg: "#f2c4cf", fg: "#3a1019" },
+    burgundy: { label: "Burgundy",   bg: "#5c1625", fg: "#f6efe5" },
+    hotpink:  { label: "Hot Pink",   bg: "#ff3e9d", fg: "#ffffff" },
+    green:    { label: "Dark Green", bg: "#1b3b2c", fg: "#f4efe6" },
+    gold:     { label: "Gold",       bg: "#d9be91", fg: "#281a12" }
+  };
+
+  function cutoutLetterStyle(s, i) {
+    var pal = CUTOUT_PALETTES[s.styleId] || CUTOUT_PALETTES.mix;
+    var baseFont = CUTOUT_STYLES[((s.id || 0) + i) % CUTOUT_STYLES.length].font;
+    if (pal.mix || !pal.bg) {
+      // Mix: classic varied magazine cut-out colors across the tiles
+      var st = CUTOUT_STYLES[((s.id || 0) + i) % CUTOUT_STYLES.length];
+      return { bg: st.bg, fg: st.fg, font: st.font };
+    }
+    return { bg: pal.bg, fg: pal.fg, font: baseFont };
+  }
 
   function stickerDataUrl(key) {
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(STICKER_SVGS[key].svg);
@@ -1752,7 +1814,8 @@ body {
     smooth: safeGet("tkb_smooth_v1", "light"),
     glow: safeGet("tkb_glow_v3", "off"),
     layout: safeGet("tkb_layout", "strip"),
-    caption: safeGet("tkb_caption_v2", ""),
+    cutoutStyle: "mix",
+    caption: "",
     showDate: safeGet("tkb_date", "1") === "1",
     grain: safeGet("tkb_grain", "1") === "1",
     sound: safeGet("tkb_sound", "1") === "1",
@@ -1822,19 +1885,41 @@ body {
     o.connect(g); g.connect(ac.destination);
     o.start(t); o.stop(t + dur + 0.05);
   }
-  // Cute realistic camera clicker: "ka-chik!" (crisp chk + warm body click, ~34ms apart)
+  // Gentle iPhone-style camera snap: one soft high-frequency micro-click + a tiny silky mechanical whisper.
+  // No double pop, no low body thump.
   function playShutter() {
     var ac = ensureAudio();
     if (!ac) return;
     try {
       var t = ac.currentTime + 0.005;
-      // "ka": shutter opens
-      noiseClick(ac, t, 0.05, 2400, 1.1, 0.5);
-      toneClick(ac, t, 1500, 480, 0.045, 0.16);
-      toneClick(ac, t, 170, 90, 0.07, 0.1);
-      // "chik": shutter closes, a touch brighter
-      noiseClick(ac, t + 0.034, 0.06, 3400, 1.0, 0.55);
-      toneClick(ac, t + 0.034, 2200, 460, 0.055, 0.2);
+
+      // 1) One super short ~20ms highpassed noise micro-click at modest volume
+      var src = ac.createBufferSource();
+      src.buffer = getNoiseBuffer(ac, 0.25);
+      var hp = ac.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(3600, t);
+      hp.Q.setValueAtTime(0.7, t);
+      var g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.20, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+      src.connect(hp); hp.connect(g); g.connect(ac.destination);
+      src.start(t); src.stop(t + 0.05);
+
+      // 2) Tiny silky mechanical whisper: ~40ms damped high decay, very quiet
+      var wsrc = ac.createBufferSource();
+      wsrc.buffer = getNoiseBuffer(ac, 0.25);
+      var bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(5200, t + 0.004);
+      bp.Q.setValueAtTime(1.1, t + 0.004);
+      var wg = ac.createGain();
+      wg.gain.setValueAtTime(0.0001, t + 0.004);
+      wg.gain.exponentialRampToValueAtTime(0.06, t + 0.008);
+      wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.044);
+      wsrc.connect(bp); bp.connect(wg); wg.connect(ac.destination);
+      wsrc.start(t + 0.004); wsrc.stop(t + 0.09);
     } catch (e) {}
   }
   // Gentle countdown pip on 3, 2, 1
@@ -1987,7 +2072,7 @@ body {
   var smoothRow = document.getElementById("smoothRow");
   var glowRow = document.getElementById("glowRow");
   var layoutRow = document.getElementById("layoutRow");
-  var captionInput = document.getElementById("captionInput");
+  var cutoutStyleRow = document.getElementById("cutoutStyleRow");
   var togDate = document.getElementById("togDate");
   var togGrain = document.getElementById("togGrain");
   var btnPickMulti = document.getElementById("btnPickMulti");
@@ -2283,9 +2368,10 @@ body {
       var box = document.createElement("span");
       box.className = "cutout-letter";
       box.textContent = word.charAt(i);
-      box.style.background = s.bg;
-      box.style.color = s.fg;
-      box.style.fontFamily = s.font;
+      var ls = cutoutLetterStyle(s, i);
+      box.style.background = ls.bg;
+      box.style.color = ls.fg;
+      box.style.fontFamily = ls.font;
       row.appendChild(box);
     }
     return row;
@@ -2354,6 +2440,15 @@ body {
         el = createStickerEl(s);
         stickerEls[id] = el;
         stickerLayer.appendChild(el);
+      }
+      if (el && s.kind === "letter" && el.firstChild) {
+        var boxes = el.firstChild.children;
+        for (var bi = 0; bi < boxes.length; bi++) {
+          var ls = cutoutLetterStyle(s, bi);
+          boxes[bi].style.background = ls.bg;
+          boxes[bi].style.color = ls.fg;
+          boxes[bi].style.fontFamily = ls.font;
+        }
       }
       el.classList.toggle("selected", s.id === state.selectedStickerId);
       el.style.left = (s.x * 100) + "%";
@@ -2476,6 +2571,9 @@ body {
     });
     Array.prototype.forEach.call(glowRow.querySelectorAll(".pill"), function (p) {
       p.classList.toggle("active", p.getAttribute("data-glow") === state.glow);
+    });
+    Array.prototype.forEach.call(cutoutStyleRow.querySelectorAll(".cutout-style"), function (p) {
+      p.classList.toggle("active", p.getAttribute("data-cutstyle") === state.cutoutStyle);
     });
 
     renderSwatches();
@@ -2601,23 +2699,16 @@ body {
     if (state.grain) addGrain(ctx, canvas.width, canvas.height, 13);
 
     var centerX = canvas.width / 2;
-    var hasCaption = Boolean(state.caption.trim());
-
     if (fr.pattern !== "solid") {
       ctx.save();
       ctx.fillStyle = fr.light ? "rgba(255,249,243,0.82)" : "rgba(20,12,10,0.68)";
-      var pillH = hasCaption ? 136 : 92;
-      ctx.fillRect(centerX - 240, canvas.height - pillH - 22, 480, pillH);
+      ctx.fillRect(centerX - 240, canvas.height - 92 - 22, 480, 92);
       ctx.restore();
     }
 
     ctx.fillStyle = fr.pattern !== "solid" ? (fr.light ? "#361d14" : "#fff8f0") : fr.fg;
     ctx.textAlign = "center";
 
-    if (hasCaption) {
-      ctx.font = '500 44px "Bodoni Moda", Georgia, serif';
-      ctx.fillText(state.caption.trim(), centerX, canvas.height - (state.showDate ? 116 : 86));
-    }
     if (state.showDate) {
       ctx.globalAlpha = 0.78;
       ctx.font = '400 24px "JetBrains Mono", ui-monospace, monospace';
@@ -2645,17 +2736,18 @@ body {
       ctx.rotate((s.rot * Math.PI) / 180);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "700 " + em + "px " + s.font;
       for (var li = 0; li < word.length; li++) {
         var cx = -totalW / 2 + li * (letterW + gapEm) + letterW / 2;
+        var ls = cutoutLetterStyle(s, li);
+        ctx.font = "700 " + em + "px " + ls.font;
         ctx.save();
         ctx.shadowColor = "rgba(0,0,0,0.3)";
         ctx.shadowBlur = em * 0.26;
         ctx.shadowOffsetY = em * 0.1;
-        ctx.fillStyle = s.bg;
+        ctx.fillStyle = ls.bg;
         ctx.fillRect(cx - letterW / 2, -boxH / 2, letterW, boxH);
         ctx.restore();
-        ctx.fillStyle = s.fg;
+        ctx.fillStyle = ls.fg;
         ctx.fillText(word.charAt(li), cx, em * 0.04);
       }
       ctx.restore();
@@ -2698,9 +2790,9 @@ body {
 
     var svgList = state.stickers.filter(function (s) { return s.kind === "svg"; });
     function finish() {
-      var safeName = (state.caption.trim() || "kimcheese-strip").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      btnModalSave.download = (safeName || "kimcheese-strip") + ".png";
-      btnModalWall.download = (safeName || "kimcheese") + "-wallpaper.png";
+      var safeName = "kimcheese-strip";
+      btnModalSave.download = safeName + ".png";
+      btnModalWall.download = "kimcheese-wallpaper.png";
       // Also build 9:16 phone wallpaper version (1080x1920)
       buildWallpaper(canvas, function (wUrl) {
         btnModalWall.href = wUrl;
@@ -2936,13 +3028,6 @@ body {
     });
   });
 
-  captionInput.value = state.caption;
-  captionInput.addEventListener("input", function () {
-    state.caption = captionInput.value;
-    safeSet("tkb_caption_v2", state.caption);
-    previewCaption.textContent = state.caption.trim();
-  });
-
   togDate.addEventListener("click", function () {
     state.showDate = !state.showDate;
     safeSet("tkb_date", state.showDate ? "1" : "0");
@@ -3037,24 +3122,30 @@ body {
     if (!raw) return;
     var word = raw.replace(/\s+/g, "").slice(0, 12);
     if (!word) return;
-    var st = CUTOUT_STYLES[nextStickerId % CUTOUT_STYLES.length];
     var baseY = state.layout === "grid" ? 0.8 : 0.86;
     var tilt = (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 1.6);
     state.stickers.push({
       id: nextStickerId++,
       kind: "letter",
       word: word,
+      styleId: state.cutoutStyle || "mix",
       x: 0.5,
       y: baseY,
       rot: +tilt.toFixed(1),
-      scale: 1,
-      bg: st.bg,
-      fg: st.fg,
-      font: st.font
+      scale: 1
     });
     letterInput.value = "";
     state.selectedStickerId = null;
     renderStickers();
+  });
+
+  Array.prototype.forEach.call(cutoutStyleRow.querySelectorAll(".cutout-style"), function (p) {
+    p.addEventListener("click", function () {
+      state.cutoutStyle = p.getAttribute("data-cutstyle");
+      var sel = getSelectedSticker();
+      if (sel && sel.kind === "letter") sel.styleId = state.cutoutStyle;
+      applyUI();
+    });
   });
 
   stkSmaller.addEventListener("click", function () {
