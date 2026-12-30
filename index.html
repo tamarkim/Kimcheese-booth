@@ -1117,7 +1117,7 @@ body {
 .f-bwsoft { filter: grayscale(1) contrast(1.08) brightness(1.04); }
 .f-editorial { filter: contrast(1.06) saturate(0.86) brightness(1.01) sepia(0.06); }
 .f-fade { filter: contrast(0.92) saturate(0.86) brightness(1.04) sepia(0.09); }
-.f-sepia { filter: sepia(0.5) contrast(1.04) brightness(0.99); }
+.f-colorful { filter: brightness(1.09) contrast(1.08) saturate(1.22) hue-rotate(-3deg); }
 
 .glow-layer {
   position: absolute;
@@ -1163,6 +1163,28 @@ body {
 .smooth-light .slot-bloom { filter: blur(1.2px) brightness(1.03) contrast(0.98); opacity: 0.28; }
 .smooth-smooth .slot-bloom { filter: blur(2.2px) brightness(1.05) contrast(0.95) saturate(1.03); opacity: 0.46; }
 .smooth-airbrush .slot-bloom { filter: blur(3.4px) brightness(1.07) contrast(0.92) saturate(1.02); opacity: 0.62; }
+
+/* Colorful filter's built-in rosy skin softening + blush veil (locked 100% aligned like .slot-bloom) */
+.cf-bloom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(1.1px);
+  opacity: 0.24;
+  pointer-events: none;
+  mix-blend-mode: normal;
+  transition: none;
+}
+.cf-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(255, 178, 206, 0.14);
+  mix-blend-mode: soft-light;
+  transition: none;
+}
 
 .slot-halo {
   display: none !important;
@@ -1903,8 +1925,16 @@ body {
     { id: "bw",        label: "B&W",        css: "grayscale(1) contrast(1.2) brightness(1.01)" },
     { id: "editorial", label: "Editorial",  css: "contrast(1.06) saturate(0.86) brightness(1.01) sepia(0.06)" },
     { id: "fade",      label: "Fade",       css: "contrast(0.92) saturate(0.86) brightness(1.04) sepia(0.09)" },
-    { id: "sepia",     label: "Sepia",      css: "sepia(0.5) contrast(1.04) brightness(0.99)" }
+    { id: "colorful",  label: "Colorful",   css: "brightness(1.09) contrast(1.08) saturate(1.22) hue-rotate(-3deg)" }
   ];
+
+  // Colorful filter's built-in rosy skin softening + blush veil (stacked on top of the base grade)
+  var COLORFUL = {
+    pblur: 1.1,
+    blur: 3.1,
+    alpha: 0.24,
+    veil: "rgba(255, 178, 206, 0.14)"
+  };
 
   var SMOOTH_LEVELS = {
     off:      { blur: 0,   pblur: 0,   alpha: 0,    extra: "" },
@@ -2048,6 +2078,10 @@ body {
     inkSize: 0.011,
     doodles: []
   };
+  // If a saved filter no longer exists (e.g. the old Sepia), fall back cleanly to Natural
+  if (!FILTERS.some(function (f) { return f.id === state.filterId; })) {
+    state.filterId = "natural";
+  }
   var activeStroke = null;
   var wallUrl = null;
   var audioCtx = null;
@@ -2822,6 +2856,17 @@ body {
         if (baseCss) img.style.filter = baseCss;
         btn.appendChild(img);
 
+        var isColorful = state.filterId === "colorful";
+        if (isColorful) {
+          var cfBloom = document.createElement("img");
+          cfBloom.src = state.dataUrls[idx];
+          cfBloom.alt = "";
+          cfBloom.draggable = false;
+          cfBloom.className = "cf-bloom";
+          cfBloom.style.filter = [baseCss, "blur(" + COLORFUL.pblur + "px)"].filter(Boolean).join(" ");
+          btn.appendChild(cfBloom);
+        }
+
         if (state.smooth !== "off") {
           var bloom = document.createElement("img");
           bloom.src = state.dataUrls[idx];
@@ -2829,6 +2874,12 @@ body {
           bloom.className = "slot-bloom " + fClass;
           bloom.style.filter = [baseCss, "blur(" + (smObj.pblur || smObj.blur) + "px)", smObj.extra || ""].filter(Boolean).join(" ");
           btn.appendChild(bloom);
+        }
+
+        if (isColorful) {
+          var cfVeil = document.createElement("div");
+          cfVeil.className = "cf-veil";
+          btn.appendChild(cfVeil);
         }
 
         if (state.glow !== "off") {
@@ -2991,11 +3042,25 @@ body {
           ctx.restore();
         }
         var combinedBase = [fl.css === "none" ? "" : fl.css, g.baseExtra || ""].filter(Boolean).join(" ");
+        var isColorful = state.filterId === "colorful";
 
         ctx.save();
         ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
         try { ctx.filter = combinedBase || "none"; } catch (e) {}
         drawCover(ctx, state.photos[pi], x, y, w, h);
+
+        // Colorful filter's built-in softening pass (pixel-aligned, 3.1px matches preview 1.1px)
+        if (isColorful) {
+          var cfo = document.createElement("canvas");
+          cfo.width = w; cfo.height = h;
+          var cfctx = cfo.getContext("2d");
+          try { cfctx.filter = (combinedBase ? combinedBase + " " : "") + "blur(" + COLORFUL.blur + "px)"; } catch (e) {}
+          drawCover(cfctx, state.photos[pi], 0, 0, w, h);
+          ctx.filter = "none";
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = COLORFUL.alpha;
+          ctx.drawImage(cfo, x, y, w, h);
+        }
 
         // Pass 1: Pixel-aligned gentle skin smoothing (zero offset / zero double vision)
         if (sm.blur > 0) {
@@ -3008,6 +3073,15 @@ body {
           ctx.globalCompositeOperation = "source-over";
           ctx.globalAlpha = sm.alpha;
           ctx.drawImage(soff, x, y, w, h);
+        }
+
+        // Colorful filter's built-in rosy-pink veil (soft-light, matches live preview .cf-veil)
+        if (isColorful) {
+          ctx.filter = "none";
+          ctx.globalCompositeOperation = "soft-light";
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = COLORFUL.veil;
+          ctx.fillRect(x, y, w, h);
         }
 
         // Pass 2: True photographic glow & lighting veil (no duplicated ghost image!)
