@@ -1238,6 +1238,9 @@ body {
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--cream); color: var(--bg-deep); border-color: var(--cream); }
 .btn-brass { background: var(--brass); color: #1d120b; border-color: var(--brass); }
+.btn-blush { background: #f2c4cf; color: #3a1019; border-color: #f2c4cf; }
+.btn-print-bottom { flex: 0 0 auto; width: 100%; min-height: 52px; font-size: 0.95rem; letter-spacing: 0.01em; box-shadow: 0 8px 22px rgba(242, 196, 207, 0.22); }
+.btn-print-bottom svg { width: 17px; height: 17px; flex: none; }
 .btn-retake { background: rgba(236, 194, 202, 0.14); border-color: rgba(236, 194, 202, 0.55); color: #f6dfe4; }
 .btn-ghost { flex: 0 1 auto; color: var(--cream-dim); font-weight: 500; }
 .btn[disabled], .btn.disabled { opacity: 0.4; pointer-events: none; }
@@ -1869,6 +1872,11 @@ body {
         </div>
       </div>
 
+      <button class="btn btn-blush btn-print-bottom disabled" id="btnPrintBottom" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3.5h12V9"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 15h12v5.5H6z"/><circle cx="17.4" cy="12.4" r="0.9" fill="currentColor" stroke="none"/></svg>
+        <span id="btnPrintBottomLabel">Print My Strip</span>
+      </button>
+
       <p class="footer-link">
         made by Tamar Kim Photography · <a href="https://www.instagram.com/tamarkimphotography/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.tiktok.com/@tamarkimphotography" target="_blank" rel="noopener noreferrer">TikTok</a>
       </p>
@@ -2336,6 +2344,8 @@ body {
   var btnLiveCam = document.getElementById("btnLiveCam");
   var btnRetakeAll = document.getElementById("btnRetakeAll");
   var btnPrint = document.getElementById("btnPrint");
+  var btnPrintBottom = document.getElementById("btnPrintBottom");
+  var btnPrintBottomLabel = document.getElementById("btnPrintBottomLabel");
   var btnClearAsk = document.getElementById("btnClearAsk");
   var confirmBar = document.getElementById("confirmBar");
   var btnClearNo = document.getElementById("btnClearNo");
@@ -2969,6 +2979,10 @@ body {
     var hasAny = state.photos.some(Boolean);
     btnStartAuto.textContent = (state.layout === "polaroid" && countFilledPhotos() === 0) ? "Take 1 Pose" : "Take 4 Poses";
     btnPrint.classList.toggle("disabled", !hasAny);
+    if (btnPrintBottom) {
+      btnPrintBottom.classList.toggle("disabled", btnPrint.classList.contains("disabled"));
+      if (btnPrintBottomLabel) btnPrintBottomLabel.textContent = btnPrint.textContent.trim();
+    }
     btnClearAsk.classList.toggle("disabled", !hasAny && !state.stickers.length && !state.doodles.length);
     if (btnRetakeAll) {
       btnRetakeAll.classList.toggle("disabled", !hasAny && !state.stickers.length && !state.doodles.length);
@@ -3343,6 +3357,13 @@ body {
       }, 2400);
     });
   });
+
+  if (btnPrintBottom) {
+    btnPrintBottom.addEventListener("click", function () {
+      if (btnPrint.classList.contains("disabled")) return;
+      btnPrint.click();
+    });
+  }
 
   btnClosePrinter.addEventListener("click", function () {
     printerModal.classList.remove("open");
