@@ -216,10 +216,18 @@ body {
   transition: opacity 0.25s ease;
 }
 .fan-brand-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   font-size: 0.86rem;
   font-weight: 400;
   letter-spacing: 0.05em;
   color: rgba(246, 236, 226, 0.92);
+}
+.fan-brand-name .cheese-ico {
+  width: 24px;
+  height: 24px;
 }
 .fan-brand-links {
   display: inline-flex;
@@ -267,6 +275,45 @@ body {
   opacity: 0;
 }
 
+/* ==================== BRAND LOCKUP & CHEESE ICON ==================== */
+.cheese-ico {
+  width: 38px;
+  height: 38px;
+  display: block;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.32));
+}
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: left;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1.1;
+}
+.brand-name {
+  margin: 0;
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 300;
+  font-size: clamp(1.35rem, 4.4vw, 1.7rem);
+  letter-spacing: 0.09em;
+  line-height: 1.1;
+  color: var(--cream);
+}
+.brand-sub {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: var(--cream-muted);
+}
+
 /* ==================== STEP 1: FRAME PICKER SCREEN ==================== */
 .frame-picker {
   position: fixed;
@@ -287,6 +334,22 @@ body {
 .fp-head {
   text-align: center;
   margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fp-head .fp-brand {
+  margin-bottom: 16px;
+}
+.fp-head .fp-brand .cheese-ico {
+  width: 36px;
+  height: 36px;
+}
+.fp-head .fp-brand .brand-name {
+  font-size: 1.02rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
 }
 
 .fp-head h2 {
@@ -298,11 +361,57 @@ body {
   color: var(--cream);
 }
 
+.fp-layout-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(16, 10, 7, 0.6);
+  border: 1px solid var(--line);
+}
+
+.fp-layout-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--cream-dim);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.fp-layout-tab:active { transform: scale(0.96); }
+
+.fp-layout-tab.active {
+  background: #f0c0c8;
+  color: #1d130e;
+  font-weight: 600;
+}
+
 .fp-head p {
-  margin: 6px 0 0;
+  margin: 12px 0 0;
   font-size: 0.86rem;
   font-weight: 300;
   color: var(--cream-dim);
+}
+
+.fp-credit {
+  margin: 14px 0 0;
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  color: var(--cream-muted);
+  text-align: center;
 }
 
 .fp-grid {
@@ -363,11 +472,42 @@ body {
   border-radius: 1px;
 }
 
+.mini-strip.shape-strip {
+  width: 52px;
+}
+
+.mini-strip.shape-grid {
+  width: 58px;
+  padding: 4px 4px 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.mini-strip.shape-grid span {
+  height: 23px;
+}
+
+.mini-strip.shape-polaroid {
+  width: 58px;
+  padding: 4px 4px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.mini-strip.shape-polaroid span {
+  height: auto;
+  aspect-ratio: 3 / 3.6;
+}
+
 .fp-name {
   font-size: 0.72rem;
   font-weight: 400;
   line-height: 1.25;
   text-align: center;
+}
+
+.fp-name.blank {
+  display: none;
 }
 
 .fp-next {
@@ -762,25 +902,6 @@ body {
   margin: 0;
 }
 
-/* Underwater floating bubbles overlay (edge-hugging so faces stay clear) */
-.bubble-overlay {
-  display: none;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 3;
-}
-.strip-frame.overlay-bubbles .bubble-overlay {
-  display: block;
-}
-.b-orb {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.78) 0%, rgba(226, 248, 255, 0.28) 42%, rgba(164, 224, 242, 0.14) 76%, rgba(255, 228, 246, 0.26) 100%);
-  box-shadow: inset -1.5px -1.5px 4px rgba(120, 195, 218, 0.35), inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.75), 0 0 0 0.8px rgba(255, 255, 255, 0.52);
-}
-
 /* Sticker layer */
 .sticker-layer {
   position: absolute;
@@ -965,6 +1086,26 @@ body {
 .sticker-bar .del-sticker {
   color: var(--danger);
   border-color: rgba(223, 133, 122, 0.45);
+}
+
+.sticker-bar .edit-word-input {
+  min-height: 34px;
+  width: 116px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 192, 200, 0.5);
+  background: rgba(18, 11, 8, 0.85);
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  outline: none;
+}
+.sticker-bar .edit-word-input:focus {
+  border-color: #f0c0c8;
+  box-shadow: 0 0 0 2px rgba(240, 192, 200, 0.25);
 }
 
 /* Filters */
@@ -1196,6 +1337,73 @@ body {
   font-weight: 600;
 }
 
+/* Mini Polaroid photo picker */
+.polaroid-picker {
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+.polaroid-picker.open {
+  display: flex;
+}
+.pp-label {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--cream-muted);
+}
+.pp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pp-thumb {
+  position: relative;
+  appearance: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1.5px solid rgba(243, 236, 226, 0.2);
+  background: rgba(18, 11, 8, 0.85);
+  color: var(--cream-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.66rem;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.pp-thumb:active { transform: scale(0.94); }
+.pp-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.pp-thumb.empty {
+  border-style: dashed;
+}
+.pp-thumb.active {
+  border-color: #f0c0c8;
+  box-shadow: 0 0 0 2px rgba(240, 192, 200, 0.55);
+}
+.pp-num {
+  position: absolute;
+  left: 4px;
+  bottom: 2px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.56rem;
+  line-height: 1;
+  color: #fff6ee;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
 /* Stickers palette */
 .sticker-palette {
   display: grid;
@@ -1411,7 +1619,7 @@ body {
     <button class="fan-enter-btn" id="btnEnter" type="button">enter →</button>
   </div>
   <div class="fan-brand">
-    <div class="fan-brand-name">kimcheese booth</div>
+    <div class="fan-brand-name"><svg class="cheese-ico" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10.8 42.1C10.4 39.9 11.6 38.3 13.4 37.1L45.1 14.8C47.9 12.9 51.6 14.4 52.2 17.8L57.6 44.1C58.4 48.2 55.4 51.4 51.2 50.9L15.8 46.4C12.9 46 11.2 44.5 10.8 42.1Z" fill="#f6d87b" stroke="#3b2416" stroke-width="2.6" stroke-linejoin="round"/><circle cx="45.5" cy="40.2" r="3.1" fill="#e6bd55" stroke="#3b2416" stroke-width="1.5"/><circle cx="47.6" cy="24.2" r="2.1" fill="#e6bd55" stroke="#3b2416" stroke-width="1.4"/><circle cx="27.2" cy="34.8" r="1.9" fill="#3b2416"/><circle cx="35.4" cy="34.8" r="1.9" fill="#3b2416"/><ellipse cx="23.2" cy="38.2" rx="2.8" ry="1.8" fill="#f2a0a8" opacity="0.82"/><ellipse cx="39.2" cy="37.9" rx="2.8" ry="1.8" fill="#f2a0a8" opacity="0.82"/><path d="M29.2 38.2c1.5 2.9 5.6 2.9 7.1 0" fill="none" stroke="#3b2416" stroke-width="2.1" stroke-linecap="round"/><path d="M56.2 3.0L57.5 7.3L61.8 8.6L57.5 9.9L56.2 14.2L54.9 9.9L50.6 8.6L54.9 7.3Z" fill="#fff1c9" stroke="#3b2416" stroke-width="1.3" stroke-linejoin="round"/></svg><span>kimcheese booth</span></div>
     <div class="fan-brand-links">
       <span>by Tamar Kim Photography ·</span>
       <a href="https://www.instagram.com/tamarkimphotography/" target="_blank" rel="noopener noreferrer">Instagram</a>
@@ -1424,11 +1632,24 @@ body {
 <!-- Step 1: Pick Your Frame (shown right after curtains part) -->
 <div class="frame-picker" id="framePicker">
   <div class="fp-head">
+    <div class="brand-lockup fp-brand">
+      <svg class="cheese-ico" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10.8 42.1C10.4 39.9 11.6 38.3 13.4 37.1L45.1 14.8C47.9 12.9 51.6 14.4 52.2 17.8L57.6 44.1C58.4 48.2 55.4 51.4 51.2 50.9L15.8 46.4C12.9 46 11.2 44.5 10.8 42.1Z" fill="#f6d87b" stroke="#3b2416" stroke-width="2.6" stroke-linejoin="round"/><circle cx="45.5" cy="40.2" r="3.1" fill="#e6bd55" stroke="#3b2416" stroke-width="1.5"/><circle cx="47.6" cy="24.2" r="2.1" fill="#e6bd55" stroke="#3b2416" stroke-width="1.4"/><circle cx="27.2" cy="34.8" r="1.9" fill="#3b2416"/><circle cx="35.4" cy="34.8" r="1.9" fill="#3b2416"/><ellipse cx="23.2" cy="38.2" rx="2.8" ry="1.8" fill="#f2a0a8" opacity="0.82"/><ellipse cx="39.2" cy="37.9" rx="2.8" ry="1.8" fill="#f2a0a8" opacity="0.82"/><path d="M29.2 38.2c1.5 2.9 5.6 2.9 7.1 0" fill="none" stroke="#3b2416" stroke-width="2.1" stroke-linecap="round"/><path d="M56.2 3.0L57.5 7.3L61.8 8.6L57.5 9.9L56.2 14.2L54.9 9.9L50.6 8.6L54.9 7.3Z" fill="#fff1c9" stroke="#3b2416" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <div class="brand-text">
+        <div class="brand-name">kimcheese booth</div>
+        <div class="brand-sub">by Tamar Kim Photography</div>
+      </div>
+    </div>
     <h2>pick your frame</h2>
+    <div class="fp-layout-tabs" id="fpLayoutTabs" role="group" aria-label="Choose your layout">
+      <button class="fp-layout-tab" type="button" data-layout="strip">4-Cut Strip</button>
+      <button class="fp-layout-tab" type="button" data-layout="grid">2×2 Grid</button>
+      <button class="fp-layout-tab" type="button" data-layout="polaroid">Mini Polaroid</button>
+    </div>
     <p>tap the one you love, then step inside</p>
   </div>
   <div class="fp-grid" id="fpGrid"></div>
-  <button class="fp-next" id="btnFpNext" type="button">use this frame →</button>
+  <button class="fp-next" id="btnFpNext" type="button">start posing →</button>
+  <p class="fp-credit">powered by Tamar Kim Photography</p>
 </div>
 
 <!-- Printer Slot / Developing Strip Experience -->
@@ -1458,7 +1679,13 @@ body {
 <main class="app">
   <button class="sound-pill" id="btnSoundTop" type="button" aria-label="Toggle booth sounds">🔊 Sound ON</button>
   <header class="marquee">
-    <h1>kimcheese booth</h1>
+    <div class="brand-lockup marquee-brand">
+      <svg class="cheese-ico" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10.8 42.1C10.4 39.9 11.6 38.3 13.4 37.1L45.1 14.8C47.9 12.9 51.6 14.4 52.2 17.8L57.6 44.1C58.4 48.2 55.4 51.4 51.2 50.9L15.8 46.4C12.9 46 11.2 44.5 10.8 42.1Z" fill="#f6d87b" stroke="#3b2416" stroke-width="2.6" stroke-linejoin="round"/><circle cx="45.5" cy="40.2" r="3.1" fill="#e6bd55" stroke="#3b2416" stroke-width="1.5"/><circle cx="47.6" cy="24.2" r="2.1" fill="#e6bd55" stroke="#3b2416" stroke-width="1.4"/><circle cx="27.2" cy="34.8" r="1.9" fill="#3b2416"/><circle cx="35.4" cy="34.8" r="1.9" fill="#3b2416"/><ellipse cx="23.2" cy="38.2" rx="2.8" ry="1.8" fill="#f2a0a8" opacity="0.82"/><ellipse cx="39.2" cy="37.9" rx="2.8" ry="1.8" fill="#f2a0a8" opacity="0.82"/><path d="M29.2 38.2c1.5 2.9 5.6 2.9 7.1 0" fill="none" stroke="#3b2416" stroke-width="2.1" stroke-linecap="round"/><path d="M56.2 3.0L57.5 7.3L61.8 8.6L57.5 9.9L56.2 14.2L54.9 9.9L50.6 8.6L54.9 7.3Z" fill="#fff1c9" stroke="#3b2416" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <div class="brand-text">
+        <h1>kimcheese booth</h1>
+        <div class="brand-sub">by Tamar Kim Photography</div>
+      </div>
+    </div>
     <p>say kimcheese — snap, doodle, print</p>
     <div class="brass-rule"></div>
   </header>
@@ -1474,26 +1701,13 @@ body {
             <div class="strip-date" id="previewDate">2026.12.29</div>
             <div class="strip-mark">Kimcheese</div>
           </div>
-          <div class="bubble-overlay" aria-hidden="true">
-            <span class="b-orb" style="width:26px;height:26px;top:4%;left:3%;"></span>
-            <span class="b-orb" style="width:12px;height:12px;top:11%;left:11%;"></span>
-            <span class="b-orb" style="width:20px;height:20px;top:8%;right:4%;"></span>
-            <span class="b-orb" style="width:10px;height:10px;top:19%;right:9%;"></span>
-            <span class="b-orb" style="width:18px;height:18px;top:34%;left:2%;"></span>
-            <span class="b-orb" style="width:24px;height:24px;top:44%;right:2%;"></span>
-            <span class="b-orb" style="width:11px;height:11px;top:51%;right:10%;"></span>
-            <span class="b-orb" style="width:22px;height:22px;top:63%;left:3%;"></span>
-            <span class="b-orb" style="width:14px;height:14px;top:73%;right:4%;"></span>
-            <span class="b-orb" style="width:28px;height:28px;bottom:9%;right:3%;"></span>
-            <span class="b-orb" style="width:14px;height:14px;bottom:15%;left:7%;"></span>
-            <span class="b-orb" style="width:9px;height:9px;bottom:6%;left:16%;"></span>
-          </div>
           <div class="sticker-layer" id="stickerLayer"></div>
           <canvas class="doodle-layer" id="doodleCanvas"></canvas>
         </div>
       </div>
 
       <div class="sticker-bar" id="stickerBar">
+        <input class="edit-word-input" id="editWordInput" type="text" maxlength="12" aria-label="Edit cut-out word" placeholder="edit word" autocomplete="off" autocapitalize="characters" spellcheck="false" style="display:none;">
         <button type="button" id="stkSmaller" aria-label="Smaller">−</button>
         <button type="button" id="stkBigger" aria-label="Bigger">+</button>
         <button type="button" id="stkRotate" aria-label="Rotate">↻</button>
@@ -1600,6 +1814,10 @@ body {
             <button class="pill" type="button" data-layout="grid">2×2 Grid</button>
             <button class="pill" type="button" data-layout="polaroid">Mini Polaroid</button>
           </div>
+          <div class="polaroid-picker" id="polaroidPicker" aria-label="Mini Polaroid photo picker">
+            <p class="pp-label">choose which shot goes in your mini polaroid</p>
+            <div class="pp-row" id="polaroidThumbs"></div>
+          </div>
         </div>
 
         <div class="doodle-controls">
@@ -1643,12 +1861,13 @@ body {
 (function () {
   var FRAMES = [
     { id: "espresso",         name: "Espresso",               bg: "#261913", fg: "#f3ece2", light: false, pattern: "solid" },
-    { id: "burgundy",         name: "Burgundy",               bg: "#561321", fg: "#f6efe5", light: false, pattern: "solid" },
+    { id: "burgundy",         name: "Burgundy",               bg: "#3d0c16", fg: "#f6efe5", light: false, pattern: "solid" },
     { id: "cream",            name: "Cream",                  bg: "#f6efe5", fg: "#3a171c", light: true,  pattern: "solid" },
     { id: "noir",             name: "Black",                  bg: "#0d0d0d", fg: "#f2efe9", light: false, pattern: "solid" },
-    { id: "pure-white",       name: "White",                  bg: "#ffffff", fg: "#1a1a1a", light: true,  pattern: "solid" },
-    { id: "dark-green",       name: "Dark Green",             bg: "#1b3b2c", fg: "#f4efe6", light: false, pattern: "solid" },
+    { id: "pure-white",       name: "",                       bg: "#ffffff", fg: "#1a1a1a", light: true,  pattern: "solid" },
+    { id: "dark-green",       name: "Dark Green",             bg: "#153325", fg: "#f4efe6", light: false, pattern: "solid" },
     { id: "hot-pink",         name: "Hot Pink",               bg: "#ff3e9d", fg: "#ffffff", light: false, pattern: "solid" },
+    { id: "navy-blue",        name: "Navy Blue",              bg: "#102347", fg: "#f3f0ea", light: false, pattern: "solid" },
     { id: "blush",            name: "Blush",                  bg: "#ead0ce", fg: "#4a1b24", light: true,  pattern: "solid" },
     { id: "sage",             name: "Sage",                   bg: "#cbd2c5", fg: "#283024", light: true,  pattern: "solid" },
     { id: "stripe-burg-pink", name: "Burgundy & Pink Stripes", bg: "#5c1625", alt: "#eac0c8", fg: "#fff7f2", light: false, pattern: "stripe" },
@@ -1661,8 +1880,7 @@ body {
     { id: "silver-chrome",    name: "Silver Chrome",          bg: "#d5d8de", fg: "#1b1f26", light: true,  pattern: "silver" },
     { id: "cat-doodle",       name: "Kitty",                  bg: "#f8f3ec", fg: "#2a2420", light: true,  pattern: "img", imgSrc: "kitty-frame.jpg" },
     { id: "dog-doodle",       name: "Puppy",                  bg: "#f5efe4", fg: "#452e20", light: true,  pattern: "svg", svgKey: "dogTile" },
-    { id: "cupcake-sprinkle", name: "Sprinkles",              bg: "#faf5ec", fg: "#4c2c24", light: true,  pattern: "img", imgSrc: "cupcake-frame.jpg" },
-    { id: "underwater",       name: "Underwater",             bg: "#dceff5", fg: "#214b5f", light: true,  pattern: "img", imgSrc: "underwater-frame.jpg", overlay: "bubbles" }
+    { id: "cupcake-sprinkle", name: "Sprinkles",              bg: "#faf5ec", fg: "#4c2c24", light: true,  pattern: "img", imgSrc: "cupcake-frame.jpg" }
   ];
 
   // Repeating seamless SVG pattern tiles (rendered identically in CSS preview AND Canvas PNG)
@@ -1822,6 +2040,7 @@ body {
     photos: [null, null, null, null],
     dataUrls: [null, null, null, null],
     activeSlot: 0,
+    polaroidSlotIdx: 0,
     stickers: [],
     selectedStickerId: null,
     drawMode: false,
@@ -2034,6 +2253,7 @@ body {
   var btnReCurtain = document.getElementById("btnReCurtain");
   var framePicker = document.getElementById("framePicker");
   var fpGrid = document.getElementById("fpGrid");
+  var fpLayoutTabs = document.getElementById("fpLayoutTabs");
   var btnFpNext = document.getElementById("btnFpNext");
   var btnOpenFp = document.getElementById("btnOpenFp");
   var printerModal = document.getElementById("printerModal");
@@ -2061,6 +2281,7 @@ body {
   var stickerLayer = document.getElementById("stickerLayer");
   var stickerPalette = document.getElementById("stickerPalette");
   var stickerBar = document.getElementById("stickerBar");
+  var editWordInput = document.getElementById("editWordInput");
   var stkSmaller = document.getElementById("stkSmaller");
   var stkBigger = document.getElementById("stkBigger");
   var stkRotate = document.getElementById("stkRotate");
@@ -2072,6 +2293,8 @@ body {
   var smoothRow = document.getElementById("smoothRow");
   var glowRow = document.getElementById("glowRow");
   var layoutRow = document.getElementById("layoutRow");
+  var polaroidPicker = document.getElementById("polaroidPicker");
+  var polaroidThumbs = document.getElementById("polaroidThumbs");
   var cutoutStyleRow = document.getElementById("cutoutStyleRow");
   var togDate = document.getElementById("togDate");
   var togGrain = document.getElementById("togGrain");
@@ -2095,18 +2318,29 @@ body {
   var envNote = document.getElementById("envNote");
 
   // Curtain entrance -> Frame Picker -> Booth flow
+  function syncFpLayoutTabs() {
+    if (!fpLayoutTabs) return;
+    Array.prototype.forEach.call(fpLayoutTabs.querySelectorAll(".fp-layout-tab"), function (t) {
+      t.classList.toggle("active", t.getAttribute("data-layout") === state.layout);
+    });
+  }
+
   function renderFramePicker() {
+    syncFpLayoutTabs();
     fpGrid.innerHTML = "";
+    var shapeClass = state.layout === "grid" ? "shape-grid" : (state.layout === "polaroid" ? "shape-polaroid" : "shape-strip");
+    var cellCount = state.layout === "polaroid" ? 1 : 4;
     FRAMES.forEach(function (f) {
       var card = document.createElement("button");
       card.type = "button";
       card.className = "fp-card" + (f.id === state.frameId ? " selected" : "");
+      card.setAttribute("aria-label", f.name || "White frame");
       var mini = document.createElement("div");
-      mini.className = "mini-strip";
+      mini.className = "mini-strip " + shapeClass;
       applyFrameBg(mini, f);
-      for (var i = 0; i < 4; i++) mini.appendChild(document.createElement("span"));
+      for (var i = 0; i < cellCount; i++) mini.appendChild(document.createElement("span"));
       var name = document.createElement("div");
-      name.className = "fp-name";
+      name.className = "fp-name" + (f.name ? "" : " blank");
       name.textContent = f.name;
       card.appendChild(mini);
       card.appendChild(name);
@@ -2117,6 +2351,19 @@ body {
         applyUI();
       });
       fpGrid.appendChild(card);
+    });
+  }
+
+  if (fpLayoutTabs) {
+    Array.prototype.forEach.call(fpLayoutTabs.querySelectorAll(".fp-layout-tab"), function (t) {
+      t.addEventListener("click", function () {
+        var next = t.getAttribute("data-layout");
+        if (state.layout === next) return;
+        state.layout = next;
+        safeSet("tkb_layout", state.layout);
+        renderFramePicker();
+        applyUI();
+      });
     });
   }
 
@@ -2131,6 +2378,11 @@ body {
   btnEnter.addEventListener("click", openCurtain);
   btnFpNext.addEventListener("click", function () {
     framePicker.classList.remove("open");
+    if (camSupported) {
+      openLiveCam();
+    } else {
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+    }
   });
   btnOpenFp.addEventListener("click", function () {
     renderFramePicker();
@@ -2290,8 +2542,8 @@ body {
       b.type = "button";
       b.className = "swatch" + (f.id === state.frameId ? " active" : "");
       applyFrameBg(b, f);
-      b.title = f.name;
-      b.setAttribute("aria-label", f.name);
+      b.title = f.name || "White frame";
+      b.setAttribute("aria-label", f.name || "White frame");
       b.addEventListener("click", function () {
         state.frameId = f.id;
         safeSet("tkb_frame_v2", f.id);
@@ -2391,6 +2643,7 @@ body {
       el.appendChild(img);
     } else {
       el.appendChild(cutoutRowEl(s));
+      el.setAttribute("data-word", s.word || "");
     }
 
     el.addEventListener("pointerdown", function (ev) {
@@ -2441,13 +2694,20 @@ body {
         stickerEls[id] = el;
         stickerLayer.appendChild(el);
       }
-      if (el && s.kind === "letter" && el.firstChild) {
-        var boxes = el.firstChild.children;
-        for (var bi = 0; bi < boxes.length; bi++) {
-          var ls = cutoutLetterStyle(s, bi);
-          boxes[bi].style.background = ls.bg;
-          boxes[bi].style.color = ls.fg;
-          boxes[bi].style.fontFamily = ls.font;
+      if (el && s.kind === "letter") {
+        if (el.getAttribute("data-word") !== (s.word || "")) {
+          // Word was edited: rebuild the letter row (adaptive font size, palette, count)
+          el.innerHTML = "";
+          el.appendChild(cutoutRowEl(s));
+          el.setAttribute("data-word", s.word || "");
+        } else if (el.firstChild) {
+          var boxes = el.firstChild.children;
+          for (var bi = 0; bi < boxes.length; bi++) {
+            var ls = cutoutLetterStyle(s, bi);
+            boxes[bi].style.background = ls.bg;
+            boxes[bi].style.color = ls.fg;
+            boxes[bi].style.fontFamily = ls.font;
+          }
         }
       }
       el.classList.toggle("selected", s.id === state.selectedStickerId);
@@ -2462,69 +2722,137 @@ body {
         delete stickerEls[id];
       }
     });
-    stickerBar.classList.toggle("open", Boolean(getSelectedSticker()));
+    var sel = getSelectedSticker();
+    stickerBar.classList.toggle("open", Boolean(sel));
+    var showWordEdit = Boolean(sel && sel.kind === "letter");
+    if (editWordInput) {
+      editWordInput.style.display = showWordEdit ? "" : "none";
+      if (showWordEdit && document.activeElement !== editWordInput) {
+        editWordInput.value = sel.word || "";
+      }
+    }
   }
 
   function renderStickers() {
     syncStickers();
   }
 
+  function countFilledPhotos() {
+    var n = 0;
+    for (var i = 0; i < 4; i++) if (state.dataUrls[i]) n++;
+    return n;
+  }
+
+  // Mini Polaroid always points at one of the up-to-4 saved shots (slot 0 by default)
+  function normalizePolaroidSlot() {
+    if (state.layout !== "polaroid") return;
+    if (state.polaroidSlotIdx < 0 || state.polaroidSlotIdx > 3) state.polaroidSlotIdx = 0;
+    if (!state.dataUrls[state.polaroidSlotIdx]) {
+      for (var i = 0; i < 4; i++) {
+        if (state.dataUrls[i]) { state.polaroidSlotIdx = i; break; }
+      }
+    }
+  }
+
+  // Tiny 1-4 photo picker under the Layout pills for Mini Polaroid
+  function renderPolaroidPicker() {
+    if (!polaroidPicker || !polaroidThumbs) return;
+    var count = countFilledPhotos();
+    var show = state.layout === "polaroid" && count >= 2;
+    polaroidPicker.classList.toggle("open", show);
+    polaroidThumbs.innerHTML = "";
+    if (!show) return;
+    for (var i = 0; i < 4; i++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pp-thumb" + (idx === state.polaroidSlotIdx ? " active" : "") + (state.dataUrls[idx] ? "" : " empty");
+        b.setAttribute("aria-label", "Use photo " + (idx + 1) + " in Mini Polaroid");
+        if (state.dataUrls[idx]) {
+          var im = document.createElement("img");
+          im.src = state.dataUrls[idx];
+          im.alt = "Photo " + (idx + 1);
+          im.draggable = false;
+          if (state.filterId !== "natural") im.className = "f-" + state.filterId;
+          b.appendChild(im);
+        } else {
+          var ph = document.createElement("span");
+          ph.textContent = "0" + (idx + 1);
+          b.appendChild(ph);
+        }
+        var num = document.createElement("span");
+        num.className = "pp-num";
+        num.textContent = String(idx + 1);
+        b.appendChild(num);
+        b.addEventListener("click", function () {
+          state.polaroidSlotIdx = idx;
+          if (state.dataUrls[idx]) {
+            applyUI();
+          } else {
+            state.activeSlot = idx;
+            fileSingle.value = "";
+            fileSingle.click();
+          }
+        });
+        polaroidThumbs.appendChild(b);
+      })(i);
+    }
+  }
+
   function renderSlots() {
     stripSlots.innerHTML = "";
     var fClass = "f-" + state.filterId;
-    var slotCount = state.layout === "polaroid" ? 1 : 4;
-    for (var i = 0; i < slotCount; i++) {
-      (function (idx) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "slot" + (state.dataUrls[idx] ? " filled" : "");
-        btn.setAttribute("aria-label", "Photo slot " + (idx + 1));
-        if (state.dataUrls[idx]) {
-          var flObj = currentFilter();
-          var gObj = GLOW_LEVELS[state.glow] || GLOW_LEVELS.off;
-          var smObj = SMOOTH_LEVELS[state.smooth] || SMOOTH_LEVELS.off;
-          var baseCss = [flObj.css === "none" ? "" : flObj.css, gObj.baseExtra || ""].filter(Boolean).join(" ");
+    var idxs = state.layout === "polaroid" ? [state.polaroidSlotIdx] : [0, 1, 2, 3];
+    idxs.forEach(function (idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "slot" + (state.dataUrls[idx] ? " filled" : "");
+      btn.setAttribute("aria-label", "Photo slot " + (idx + 1));
+      if (state.dataUrls[idx]) {
+        var flObj = currentFilter();
+        var gObj = GLOW_LEVELS[state.glow] || GLOW_LEVELS.off;
+        var smObj = SMOOTH_LEVELS[state.smooth] || SMOOTH_LEVELS.off;
+        var baseCss = [flObj.css === "none" ? "" : flObj.css, gObj.baseExtra || ""].filter(Boolean).join(" ");
 
-          var img = document.createElement("img");
-          img.draggable = false;
-          img.src = state.dataUrls[idx];
-          img.alt = "Pose " + (idx + 1);
-          img.className = fClass;
-          if (baseCss) img.style.filter = baseCss;
-          btn.appendChild(img);
+        var img = document.createElement("img");
+        img.draggable = false;
+        img.src = state.dataUrls[idx];
+        img.alt = "Pose " + (idx + 1);
+        img.className = fClass;
+        if (baseCss) img.style.filter = baseCss;
+        btn.appendChild(img);
 
-          if (state.smooth !== "off") {
-            var bloom = document.createElement("img");
-            bloom.src = state.dataUrls[idx];
-            bloom.alt = "";
-            bloom.className = "slot-bloom " + fClass;
-            bloom.style.filter = [baseCss, "blur(" + (smObj.pblur || smObj.blur) + "px)", smObj.extra || ""].filter(Boolean).join(" ");
-            btn.appendChild(bloom);
-          }
-
-          if (state.glow !== "off") {
-            var gl = document.createElement("div");
-            gl.className = "glow-layer";
-            btn.appendChild(gl);
-          }
-        } else {
-          var plus = document.createElement("span");
-          plus.className = "slot-plus";
-          plus.textContent = "+";
-          var hint = document.createElement("span");
-          hint.className = "slot-hint";
-          hint.textContent = "0" + (idx + 1);
-          btn.appendChild(plus);
-          btn.appendChild(hint);
+        if (state.smooth !== "off") {
+          var bloom = document.createElement("img");
+          bloom.src = state.dataUrls[idx];
+          bloom.alt = "";
+          bloom.className = "slot-bloom " + fClass;
+          bloom.style.filter = [baseCss, "blur(" + (smObj.pblur || smObj.blur) + "px)", smObj.extra || ""].filter(Boolean).join(" ");
+          btn.appendChild(bloom);
         }
-        btn.addEventListener("click", function () {
-          state.activeSlot = idx;
-          fileSingle.value = "";
-          fileSingle.click();
-        });
-        stripSlots.appendChild(btn);
-      })(i);
-    }
+
+        if (state.glow !== "off") {
+          var gl = document.createElement("div");
+          gl.className = "glow-layer";
+          btn.appendChild(gl);
+        }
+      } else {
+        var plus = document.createElement("span");
+        plus.className = "slot-plus";
+        plus.textContent = "+";
+        var hint = document.createElement("span");
+        hint.className = "slot-hint";
+        hint.textContent = "0" + (idx + 1);
+        btn.appendChild(plus);
+        btn.appendChild(hint);
+      }
+      btn.addEventListener("click", function () {
+        state.activeSlot = idx;
+        fileSingle.value = "";
+        fileSingle.click();
+      });
+      stripSlots.appendChild(btn);
+    });
   }
 
   function applyUI() {
@@ -2540,7 +2868,6 @@ body {
     }
     stripFrame.classList.toggle("light-frame", fr.light);
     stripFrame.classList.toggle("pattern-frame", fr.pattern !== "solid");
-    stripFrame.classList.toggle("overlay-bubbles", fr.overlay === "bubbles");
     stripFrame.classList.toggle("layout-grid", state.layout === "grid");
     stripFrame.classList.toggle("layout-polaroid", state.layout === "polaroid");
     stripFrame.classList.toggle("smooth-light", state.smooth === "light");
@@ -2566,6 +2893,7 @@ body {
     Array.prototype.forEach.call(layoutRow.querySelectorAll(".pill"), function (p) {
       p.classList.toggle("active", p.getAttribute("data-layout") === state.layout);
     });
+    syncFpLayoutTabs();
     Array.prototype.forEach.call(smoothRow.querySelectorAll(".pill"), function (p) {
       p.classList.toggle("active", p.getAttribute("data-smooth") === state.smooth);
     });
@@ -2576,9 +2904,11 @@ body {
       p.classList.toggle("active", p.getAttribute("data-cutstyle") === state.cutoutStyle);
     });
 
+    normalizePolaroidSlot();
     renderSwatches();
     renderFilters();
     renderSlots();
+    renderPolaroidPicker();
     renderStickers();
     syncDoodleUI();
     btnSoundTop.textContent = state.sound ? "🔊 Sound ON" : "🔇 Sound OFF";
@@ -2586,6 +2916,7 @@ body {
     setTimeout(redrawDoodles, 0);
 
     var hasAny = state.photos.some(Boolean);
+    btnStartAuto.textContent = (state.layout === "polaroid" && countFilledPhotos() === 0) ? "Take 1 Pose" : "Take 4 Poses";
     btnPrint.classList.toggle("disabled", !hasAny);
     btnClearAsk.classList.toggle("disabled", !hasAny && !state.stickers.length && !state.doodles.length);
     if (btnRetakeAll) {
@@ -2642,12 +2973,13 @@ body {
     function drawStripBody() {
     var slotCount = state.layout === "polaroid" ? 1 : 4;
     for (var i = 0; i < slotCount; i++) {
+      var pi = state.layout === "polaroid" ? state.polaroidSlotIdx : i;
       var w = state.layout === "polaroid" ? 664 : (state.layout === "grid" ? 720 : 960);
       var h = state.layout === "polaroid" ? 768 : (state.layout === "grid" ? 540 : 720);
       var x = state.layout === "polaroid" ? 48 : (state.layout === "grid" ? pad + (i % 2) * (w + gap) : pad);
       var y = state.layout === "polaroid" ? 48 : (state.layout === "grid" ? pad + Math.floor(i / 2) * (h + gap) : pad + i * (h + gap));
 
-      if (state.photos[i]) {
+      if (state.photos[pi]) {
         if (fr.pattern === "silver") {
           ctx.save();
           ctx.strokeStyle = "#f8fafc";
@@ -2663,7 +2995,7 @@ body {
         ctx.save();
         ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
         try { ctx.filter = combinedBase || "none"; } catch (e) {}
-        drawCover(ctx, state.photos[i], x, y, w, h);
+        drawCover(ctx, state.photos[pi], x, y, w, h);
 
         // Pass 1: Pixel-aligned gentle skin smoothing (zero offset / zero double vision)
         if (sm.blur > 0) {
@@ -2671,7 +3003,7 @@ body {
           soff.width = w; soff.height = h;
           var sctx = soff.getContext("2d");
           try { sctx.filter = (combinedBase ? combinedBase + " " : "") + "blur(" + sm.blur + "px)" + (sm.extra ? " " + sm.extra : ""); } catch (e) {}
-          drawCover(sctx, state.photos[i], 0, 0, w, h);
+          drawCover(sctx, state.photos[pi], 0, 0, w, h);
           ctx.filter = "none";
           ctx.globalCompositeOperation = "source-over";
           ctx.globalAlpha = sm.alpha;
@@ -2752,36 +3084,6 @@ body {
       }
       ctx.restore();
     });
-
-    // Draw translucent edge-hugging bubbles when Underwater frame is active
-    if (fr.overlay === "bubbles") {
-      var bubbles = [
-        [0.06, 0.05, 0.036], [0.13, 0.11, 0.017], [0.93, 0.09, 0.028], [0.89, 0.19, 0.014],
-        [0.04, 0.35, 0.025], [0.95, 0.45, 0.033], [0.88, 0.51, 0.015], [0.05, 0.64, 0.030],
-        [0.94, 0.73, 0.020], [0.94, 0.90, 0.038], [0.09, 0.85, 0.020], [0.18, 0.94, 0.013]
-      ];
-      bubbles.forEach(function (b) {
-        var bx = b[0] * canvas.width, by = b[1] * canvas.height, br = b[2] * canvas.width;
-        ctx.save();
-        var g = ctx.createRadialGradient(bx - br * 0.34, by - br * 0.36, br * 0.08, bx, by, br);
-        g.addColorStop(0, "rgba(255,255,255,0.82)");
-        g.addColorStop(0.42, "rgba(226,248,255,0.28)");
-        g.addColorStop(0.76, "rgba(164,224,242,0.14)");
-        g.addColorStop(1, "rgba(255,228,246,0.32)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(bx, by, br, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.62)";
-        ctx.lineWidth = Math.max(1.5, br * 0.07);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(255,255,255,0.82)";
-        ctx.beginPath();
-        ctx.arc(bx - br * 0.32, by - br * 0.34, br * 0.18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-    }
 
     // Draw finger doodles on top of the strip
     if (state.doodles.length) {
@@ -3047,6 +3349,7 @@ body {
     state.stickers = [];
     state.doodles = [];
     state.selectedStickerId = null;
+    state.polaroidSlotIdx = 0;
     confirmBar.classList.remove("open");
     applyUI();
   });
@@ -3173,6 +3476,31 @@ body {
     renderStickers();
   });
 
+  // Inline edit for a placed cut-out word: live update on the strip + export canvas
+  if (editWordInput) {
+    editWordInput.addEventListener("input", function () {
+      var s = getSelectedSticker();
+      if (!s || s.kind !== "letter") return;
+      var raw = editWordInput.value.replace(/\s+/g, "").slice(0, 12);
+      if (!raw) {
+        // Keep the last valid word until it is deleted with Remove
+        editWordInput.value = s.word || "";
+        return;
+      }
+      if (editWordInput.value !== raw) editWordInput.value = raw;
+      var nextWord = raw.toUpperCase();
+      if (s.word === nextWord) return;
+      s.word = nextWord;
+      renderStickers();
+    });
+    editWordInput.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        editWordInput.blur();
+      }
+    });
+  }
+
   stripFrame.addEventListener("pointerdown", function (ev) {
     if (ev.target === stripFrame || ev.target === stripFooter || ev.target === previewCaption || ev.target === previewDate) {
       state.selectedStickerId = null;
@@ -3211,6 +3539,7 @@ body {
     state.doodles = [];
     state.selectedStickerId = null;
     state.activeSlot = 0;
+    state.polaroidSlotIdx = 0;
     redrawDoodles();
     applyUI();
     if (!openLiveCam()) {
@@ -3254,6 +3583,9 @@ body {
     if (shooting || !stream) return;
     shooting = true;
     btnStartAuto.disabled = true;
+    // Mini Polaroid with empty slots: one smooth shot into slot 1 (polaroidSlotIdx 0)
+    var singleShot = state.layout === "polaroid" && countFilledPhotos() === 0;
+    var order = singleShot ? [state.polaroidSlotIdx || 0] : [0, 1, 2, 3];
     var idx = 0;
     function runPose() {
       var n = 3;
@@ -3266,10 +3598,10 @@ body {
         else {
           clearInterval(timer);
           countdown.classList.remove("show");
-          captureFrameFromVideo(idx);
+          captureFrameFromVideo(order[idx]);
           idx++;
-          if (idx < 4) setTimeout(runPose, 650);
-          else { shooting = false; btnStartAuto.disabled = false; }
+          if (idx < order.length) setTimeout(runPose, 650);
+          else { shooting = false; btnStartAuto.disabled = false; applyUI(); }
         }
       }, 900);
     }
